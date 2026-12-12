@@ -6,27 +6,26 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// Opening the window must not bring back the Dock icon in menu-bar-only mode.
-func TestMenuBarOnlyKeepsDockHiddenWhenOpeningWindow(t *testing.T) {
-	s := settings{AppIcon: "dock", MenuBarOnly: true}
+// 在程序坞中显示 off ("menubar") keeps the Dock icon away, a window open or
+// not, and the icon in the menu bar; on, the Dock shows.
+func TestMenuBarAloneKeepsDockHidden(t *testing.T) {
+	s := settings{AppIcon: "menubar"}
 	if !showsTray(s) {
-		t.Fatal("menu-bar-only mode must retain a menu bar entry point")
+		t.Fatal("the menu bar alone must keep its icon")
 	}
-	for _, windowOpen := range []bool{false, true} {
-		if got := activationPolicy(s, windowOpen, true); got != mygo.ActivationPolicyAccessory {
-			t.Errorf("window open %t: policy = %v, want accessory", windowOpen, got)
+	if got := activationPolicy(s, true); got != mygo.ActivationPolicyAccessory {
+		t.Errorf("menubar: policy = %v, want accessory", got)
+	}
+	for _, icon := range []string{"dock-and-menubar", "dock", ""} {
+		if got := activationPolicy(settings{AppIcon: icon}, true); got != mygo.ActivationPolicyRegular {
+			t.Errorf("%q: policy = %v, want regular", icon, got)
 		}
-	}
-	s.MenuBarOnly = false
-	if got := activationPolicy(s, true, true); got != mygo.ActivationPolicyRegular {
-		t.Errorf("after disabling menu-bar-only: policy = %v, want regular", got)
 	}
 }
 
-// Losing the only menu bar entry point must leave the Dock available.
-func TestMenuBarOnlyKeepsDockWithoutTray(t *testing.T) {
-	s := settings{MenuBarOnly: true}
-	if got := activationPolicy(s, false, false); got != mygo.ActivationPolicyRegular {
+// Without the menu bar's icon, the Dock is the only way back in.
+func TestMenuBarAloneKeepsDockWithoutTray(t *testing.T) {
+	if got := activationPolicy(settings{AppIcon: "menubar"}, false); got != mygo.ActivationPolicyRegular {
 		t.Errorf("without a tray: policy = %v, want regular", got)
 	}
 }

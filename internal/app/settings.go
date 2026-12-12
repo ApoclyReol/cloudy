@@ -350,12 +350,10 @@ type settings struct {
 	// when it is on again.
 	Latent      *latentTune `json:"latent,omitempty"`
 	LatentTuned bool        `json:"latentTuned,omitempty"`
-	// AppIcon is where the app's icon shows on macOS (appIcons); elsewhere
-	// it is always in the notification area.
+	// AppIcon is where the app's icon shows on macOS: "dock-and-menubar",
+	// "menubar" alone (在程序坞中显示 off), or "dock" alone; elsewhere it is
+	// always in the notification area.
 	AppIcon string `json:"appIcon"`
-	// MenuBarOnly keeps Cloudy out of the Dock even with a window open
-	// on macOS. The menu bar icon remains available to open the window.
-	MenuBarOnly bool `json:"menuBarOnly,omitempty"`
 	// IconLook is the app's icon as it runs (iconLooks): "" the gradient,
 	// "solid", or "custom", the listener's own picture.
 	IconLook string `json:"iconLook,omitempty"`
